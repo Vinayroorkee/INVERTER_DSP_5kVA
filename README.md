@@ -2,7 +2,6 @@
 GFL converter control using DSP Controller 
 parameters: GFL: Vdc=700 V, Vac: 400 V (rms), 325  (peak to peak), at 50 Hz;
 
-/* =============================================================================
  *  vsi_control.c
  *  Control core for the grid-following 3-phase 2-level VSI:
  *    ADC scaling -> Clarke/Park -> SRF-PLL -> P/Q -> id_ref, iq_ref -> dq PI current
@@ -31,7 +30,6 @@ parameters: GFL: Vdc=700 V, Vac: 400 V (rms), 325  (peak to peak), at 50 Hz;
 #pragma CODE_SECTION(VSI_step, ".TI.ramfunc")
 #endif
 
-/* ------------------------------ small helpers ----------------------------- */
 static inline float clampf(float x, float lo, float hi)
 {
     return (x < lo) ? lo : ((x > hi) ? hi : x);
@@ -74,7 +72,6 @@ static inline void pi_integrate(VSI_PiCtrl *pi, float err, bool saturated)
     }
 }
 
-/* ------------------------------ PLL --------------------------------------- */
 static void pll_init(VSI_PLL *p)
 {
     p->theta   = 0.0f;
@@ -138,7 +135,6 @@ static void svpwm(float va, float vb, float vc, float vdc, float duty[3])
     duty[2] = clampf(0.5f + (vc + voff) * inv, VSI_DUTY_MIN, VSI_DUTY_MAX);
 }
 
-/* --------------------------------------------------------------------------- */
 static void controllers_reset(VSI_Handle *h)
 {
     float vlim = VSI_VDC_NOM * VSI_INV_SQRT3;
@@ -201,7 +197,6 @@ void VSI_init(VSI_Handle *h)
     enter_state(h, VSI_ST_OFFSET_CAL);
 }
 
-/* ------------------------------ protection -------------------------------- */
 /* returns true when grid voltage and frequency are inside the limits */
 static bool grid_ok(const VSI_Handle *h)
 {
@@ -256,7 +251,6 @@ static void protection(VSI_Handle *h, bool hw_trip)
     }
 }
 
-/* --------------------------- current control ------------------------------ */
 static void current_control(VSI_Handle *h)
 {
     /* 1. P/Q -> id*, iq*  (divide by filtered v_d, floored to avoid blow-up) */
@@ -312,9 +306,6 @@ static void current_control(VSI_Handle *h)
     svpwm(h->vinv_a, h->vinv_b, h->vinv_c, h->vdc_filt, h->duty);
 }
 
-/* =========================================================================== */
-/*                       ONE CONTROL PERIOD (from ADC ISR)                      */
-/* =========================================================================== */
 void VSI_step(VSI_Handle *h, const VSI_AdcRaw *raw, bool hw_trip)
 {
     h->isr_count++;
